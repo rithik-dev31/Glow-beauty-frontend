@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600&family=Manrope:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#e8305e",
+          "rose-gold": "#E8C7B2",
+          "warm-nude": "#F5F2E9",
+          "soft-pink": "#F4D0D0",
+          "charcoal": "#2D1B1A",
+          "background-light": "#F8F6F6",
+          "background-dark": "#211115",
+        },
+        fontFamily: {
+          "display": ["Playfair Display", "serif"],
+          "sans": ["Poppins", "sans-serif"],
+          "manrope": ["Manrope", "sans-serif"]
+        },
+        borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+      },
+    },
+  }
+</script>
+<style>
+  /* Base */
+  * { box-sizing: border-box; }
+
+  .glass-card {
+    background: rgba(255,255,255,0.4);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .text-gradient-gold {
+    background: linear-gradient(to right, #C5A489, #E8C7B2, #C5A489);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* Mobile menu */
+  .mobile-menu { display: none; }
+  .mobile-menu.open { display: flex; }
+
+  /* Ticker */
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .ticker-inner { animation: ticker 20s linear infinite; display: flex; width: max-content; }
+  .ticker-inner:hover { animation-play-state: paused; }
+
+  /* Range slider */
+  input[type=range] { -webkit-appearance: none; appearance: none; height: 4px; background: #E8C7B2; border-radius: 2px; outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #e8305e; cursor: pointer; }
+
+  /* Accordion */
+  .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s ease; }
+  .accordion-content.open { max-height: 400px; }
+  .accordion-icon { transition: transform 0.3s ease; }
+  .accordion-btn.open .accordion-icon { transform: rotate(45deg); }
+
+  /* Tab active */
+  .tab-btn.active { background: #e8305e; color: white; }
+
+  /* Hover zoom product */
+  .product-img { transition: transform 0.7s ease; }
+  .product-card:hover .product-img { transform: scale(1.1); }
+  .quick-add { transform: translateY(48px); opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease; }
+  .product-card:hover .quick-add { transform: translateY(0); opacity: 1; }
+
+  /* Progress bar */
+  @keyframes fillBar { from { width: 0; } to { width: var(--target); } }
+  .fill-bar { animation: fillBar 1.5s ease forwards; }
+
+  /* Sticky nav scroll effect */
+  .nav-scrolled { box-shadow: 0 2px 20px rgba(45,27,26,0.08); }
+
+  /* Floating badge */
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .float-badge { animation: float 3s ease-in-out infinite; }
+
+  /* Responsive utilities */
+  @media (max-width: 768px) {
+    .hero-title { font-size: 3rem !important; line-height: 1.15 !important; }
+    .section-pad { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+  }
+  @media (max-width: 480px) {
+    .hero-title { font-size: 2.2rem !important; }
+  }
+</style>
+</head>
+<body class="bg-background-light font-sans text-charcoal overflow-x-hidden">
+
+<!-- =========================================================
+     TOP NAVIGATION
+========================================================= -->
+<header id="main-nav" class="fixed top-0 w-full z-50 bg-background-light/80 backdrop-blur-md border-b border-rose-gold/20 px-6 md:px-10 py-4 transition-shadow duration-300">
+  <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+    <!-- Logo + Nav -->
+    <div class="flex items-center gap-8 lg:gap-12">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary text-3xl">flare</span>
+        <h2 class="font-display text-2xl font-bold tracking-widest text-charcoal">GLOW</h2>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium uppercase tracking-widest">
+        <a class="hover:text-primary transition-colors" href="#">Skincare</a>
+        <a class="hover:text-primary transition-colors" href="#">Makeup</a>
+        <a class="hover:text-primary transition-colors" href="#">Collections</a>
+        <a class="hover:text-primary transition-colors" href="#">Our Story</a>
+      </nav>
+    </div>
+    <!-- Icons -->
+    <div class="flex items-center gap-4 lg:gap-6">
+      <div class="relative hidden lg:block">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-charcoal/40 text-xl">search</span>
+        <input class="bg-warm-nude border-none rounded-full pl-10 pr-4 py-2 text-sm focus:ring-1 focus:ring-rose-gold w-56" placeholder="Search collection..." type="text"/>
+      </div>
+      <button class="material-symbols-outlined text-2xl hidden sm:block">favorite</button>
+      <button class="material-symbols-outlined text-2xl">shopping_bag</button>
+      <button class="material-symbols-outlined text-2xl hidden sm:block">account_circle</button>
+      <!-- Hamburger -->
+      <button id="menu-toggle" class="md:hidden material-symbols-outlined text-2xl">menu</button>
+    </div>
+  </div>
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="mobile-menu md:hidden flex-col gap-4 px-6 pt-4 pb-6 border-t border-rose-gold/20 mt-2 bg-background-light/95">
+    <a class="hover:text-primary transition-colors font-medium uppercase tracking-widest text-sm" href="#">Skincare</a>
+    <a class="hover:text-primary transition-colors font-medium uppercase tracking-widest text-sm" href="#">Makeup</a>
+    <a class="hover:text-primary transition-colors font-medium uppercase tracking-widest text-sm" href="#">Collections</a>
+    <a class="hover:text-primary transition-colors font-medium uppercase tracking-widest text-sm" href="#">Our Story</a>
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-charcoal/40 text-xl">search</span>
+      <input class="bg-warm-nude border-none rounded-full pl-10 pr-4 py-2 text-sm focus:ring-1 focus:ring-rose-gold w-full" placeholder="Search collection..." type="text"/>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     ANNOUNCEMENT TICKER
+========================================================= -->
+<div class="fixed top-[69px] w-full z-40 bg-primary text-white text-xs font-semibold uppercase tracking-widest py-2 overflow-hidden">
+  <div class="ticker-inner">
+    <span class="px-12">✦ Free Shipping Over $75 &nbsp;</span>
+    <span class="px-12">✦ Clean Beauty • Cruelty Free &nbsp;</span>
+    <span class="px-12">✦ New Spring Collection Now Live &nbsp;</span>
+    <span class="px-12">✦ Use Code GLOW20 for 20% Off &nbsp;</span>
+    <span class="px-12">✦ Free Shipping Over $75 &nbsp;</span>
+    <span class="px-12">✦ Clean Beauty • Cruelty Free &nbsp;</span>
+    <span class="px-12">✦ New Spring Collection Now Live &nbsp;</span>
+    <span class="px-12">✦ Use Code GLOW20 for 20% Off &nbsp;</span>
+  </div>
+</div>
+
+<!-- =========================================================
+     HERO SECTION
+========================================================= -->
+<section class="relative h-screen min-h-[700px] w-full flex items-center justify-center overflow-hidden pt-28">
+  <div class="absolute inset-0 z-0">
+    <div class="absolute inset-0 bg-black/25 z-10"></div>
+    <div class="w-full h-full bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBEyd8fC5Qc72FB75BWoJNMRmVQCI9ugkEy7DETgEf7GxB5EhWX3dURpUeI2uyrjBwyiZMS6r8i7EaDqk2mG-xqynGYGu91d4TXX9pDpwOXOKPMvendXKgvoRDYk32k9mRCFIvY57vAHwTZgeVDT-w-T7ahTOMi1-UUW7K59ISTVKo_Mr_RqvXEZITJvuU13TbeJorzuwooMAaMV9L5bt0orVzCOaYmBB9mZDXBUSckNNUbnY3PRPKDn2dRJ4Y0jUVVpdYcWkugITAe');"></div>
+  </div>
+  <div class="relative z-20 max-w-[1440px] w-full px-6 md:px-20 flex flex-col lg:flex-row items-center justify-between gap-12">
+    <div class="flex-1 text-center lg:text-left space-y-8">
+      <h1 class="hero-title font-display text-6xl lg:text-[80px] leading-tight text-gradient-gold italic">Glow From <br/> Within</h1>
+      <p class="text-white text-lg lg:text-2xl font-light tracking-wide max-w-xl mx-auto lg:mx-0">
+        Clean Skincare & Makeup for a Radiant You. Experience the fusion of luxury and nature.
+      </p>
+      <div class="pt-4 flex flex-wrap gap-4 justify-center lg:justify-start">
+        <button class="bg-rose-gold text-charcoal px-10 py-5 rounded-full text-lg font-semibold uppercase tracking-widest hover:bg-white transition-all shadow-xl hover:scale-105">Shop Now</button>
+        <button class="border border-white/60 text-white px-10 py-5 rounded-full text-lg font-semibold uppercase tracking-widest hover:bg-white hover:text-charcoal transition-all">Our Story</button>
+      </div>
+      <!-- Stats -->
+      <div class="flex gap-8 justify-center lg:justify-start pt-4">
+        <div class="text-center lg:text-left">
+          <p class="font-display text-3xl text-white font-bold">50K+</p>
+          <p class="text-white/60 text-xs uppercase tracking-widest">Happy Customers</p>
+        </div>
+        <div class="w-px bg-white/20"></div>
+        <div class="text-center lg:text-left">
+          <p class="font-display text-3xl text-white font-bold">100%</p>
+          <p class="text-white/60 text-xs uppercase tracking-widest">Clean Formula</p>
+        </div>
+        <div class="w-px bg-white/20"></div>
+        <div class="text-center lg:text-left">
+          <p class="font-display text-3xl text-white font-bold">4.9★</p>
+          <p class="text-white/60 text-xs uppercase tracking-widest">Avg Rating</p>
+        </div>
+      </div>
+    </div>
+    <!-- Floating product cards -->
+    <div class="flex-1 hidden lg:flex justify-end items-center gap-4">
+      <div class="relative" style="height:340px; width:320px;">
+        <div class="w-64 h-80 glass-card rounded-2xl p-6 transform rotate-[-6deg] translate-y-12 translate-x-12 hover:translate-y-4 transition-transform duration-500 shadow-2xl flex flex-col justify-end absolute top-0 left-0">
+          <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-contain bg-no-repeat bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCtaLaTYwYKLIEt4RDMb0QwLzmYuCjLnJdZjX4jshFR7cXq2v2U2LEJL3Xke1ZxmeETI1BEINy_Dv8aEUJH2weNSvlURUGUhnv5WaXqHXBkVVcqaeFkof_hxThxMtxKy3VR_6m7WzMkywBYB1VklaUkhYUBmipfvOan3Ny1w4YgoQUCg6UBwwnH7utTbmBmnf9IhAUKYRLxQyvfzbDwvPBM7vymg9h5roezzWuTNamArFy1ICydrrrko9UzYzq8erx2Y9BM7zCyqqGW');"></div>
+          <p class="font-display text-xl">Radiance Serum</p>
+          <p class="text-sm opacity-70">Deep Cellular Hydration</p>
+        </div>
+        <div class="w-64 h-80 bg-white/90 rounded-2xl p-6 shadow-2xl z-20 flex flex-col justify-end absolute top-0 left-0">
+          <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-52 h-52 bg-contain bg-no-repeat bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBCv3TsGfFrJcqKMi1cHF8pzK3g_WbHtp2SfttF2OHbktBoZoSmJ6K1LsSqkSJLZZKgV9rvkkTbQ-efL8VO8aEEgurSfWXf3V25x_x7MudXmBZZbBPWsPs85lXhQPMjbwmrpuyfjewXKunJzOxl3yxTEU_RTOYjTcPGrARMB-3B6ZJpJeeTbbN6uGa6174GruTSpLpA7kH-Bu4NEHjp2zmqbrdlQ4H0BNSUtdi9rLBw8BhXS2vwlDuIyo4MMKq4iGZN0TCEVh8gIvIG');"></div>
+          <p class="font-display text-xl">Velvet Lipstick</p>
+          <p class="text-sm opacity-70">Signature Nude Collection</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Scroll cue -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-white/60">
+    <span class="text-xs uppercase tracking-widest">Scroll</span>
+    <span class="material-symbols-outlined text-sm" style="animation: float 1.5s ease-in-out infinite;">keyboard_arrow_down</span>
+  </div>
+</section>
+
+<!-- =========================================================
+     FEATURES GRID
+========================================================= -->
+<section class="py-20 md:py-24 px-6 md:px-20 bg-warm-nude">
+  <div class="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+    <div class="glass-card p-8 md:p-12 rounded-3xl text-center space-y-6 flex flex-col items-center reveal">
+      <div class="w-16 h-16 rounded-full bg-rose-gold/30 flex items-center justify-center">
+        <span class="material-symbols-outlined text-charcoal text-3xl">water_drop</span>
+      </div>
+      <h3 class="font-display text-3xl">Hydrate</h3>
+      <p class="text-charcoal/70 leading-relaxed">Deep cellular hydration powered by botanical hyaluronic acid for a plump, youthful look.</p>
+      <a class="text-sm font-bold uppercase tracking-widest border-b border-charcoal pb-1 hover:text-primary hover:border-primary transition-all" href="#">Learn More</a>
+    </div>
+    <div class="glass-card p-8 md:p-12 rounded-3xl text-center space-y-6 flex flex-col items-center reveal" style="transition-delay:0.15s">
+      <div class="w-16 h-16 rounded-full bg-rose-gold/30 flex items-center justify-center">
+        <span class="material-symbols-outlined text-charcoal text-3xl">auto_awesome</span>
+      </div>
+      <h3 class="font-display text-3xl">Illuminate</h3>
+      <p class="text-charcoal/70 leading-relaxed">Infused with rare minerals that reflect light naturally for that lit-from-within glow.</p>
+      <a class="text-sm font-bold uppercase tracking-widest border-b border-charcoal pb-1 hover:text-primary hover:border-primary transition-all" href="#">Learn More</a>
+    </div>
+    <div class="glass-card p-8 md:p-12 rounded-3xl text-center space-y-6 flex flex-col items-center reveal" style="transition-delay:0.3s">
+      <div class="w-16 h-16 rounded-full bg-rose-gold/30 flex items-center justify-center">
+        <span class="material-symbols-outlined text-charcoal text-3xl">favorite</span>
+      </div>
+      <h3 class="font-display text-3xl">Empower</h3>
+      <p class="text-charcoal/70 leading-relaxed">Confidence-boosting shades formulated for every skin tone, celebrating diverse beauty.</p>
+      <a class="text-sm font-bold uppercase tracking-widest border-b border-charcoal pb-1 hover:text-primary hover:border-primary transition-all" href="#">Learn More</a>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     BESTSELLERS
+========================================================= -->
+<section class="py-20 md:py-24 px-6 md:px-20">
+  <div class="max-w-[1440px] mx-auto">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-12 gap-6 reveal">
+      <div>
+        <h2 class="font-display text-4xl md:text-5xl mb-4">The Bestsellers</h2>
+        <p class="text-charcoal/60 text-lg">Curated essentials loved by our community worldwide.</p>
+      </div>
+      <button class="text-primary font-bold uppercase tracking-widest flex items-center gap-2 hover:gap-4 transition-all text-sm">View All <span class="material-symbols-outlined">trending_flat</span></button>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
+      <!-- Product 1 -->
+      <div class="product-card group reveal">
+        <div class="relative aspect-[3/4] bg-warm-nude rounded-2xl overflow-hidden mb-4">
+          <div class="product-img w-full h-full bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBQ4OGgx0ohsVOm7fUDpGowagA1YTTqqmJiHzxC6MZMCrCjCAeWVTAJvHr-BUqP1fU_Ih3zu6b3bk1tAcdRv2zkBPRLTSzWcrcRSvYpjQUdU8mKUqcX3Nqm68iyKVmCCw54ncuA3vjD5OO9HrGLEKZ5lzfYpMyeg6XTeA7T8q-VVRCwS_XA3Qy5PPE3wLhy1QLcPR_k5jya3HXTNgQdmboI142QhT2jGTvMuSws6TFXclsfKH76Wq9ckNepI0bCDuVyY0kt45L0jRdg');"></div>
+          <button class="quick-add absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur py-3 rounded-xl font-bold uppercase text-xs tracking-widest">Quick Add</button>
+          <div class="absolute top-3 left-3 bg-primary text-white text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wide">New</div>
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs uppercase tracking-tighter text-charcoal/50 font-bold">Skincare</p>
+          <h4 class="font-display text-lg md:text-xl">Vitamin C Serum</h4>
+          <div class="flex justify-between items-center">
+            <p class="font-semibold text-primary">$68.00</p>
+            <div class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs text-rose-gold" style="font-variation-settings:'FILL' 1">star</span>
+              <span class="text-xs font-bold text-charcoal/60">4.9</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Product 2 -->
+      <div class="product-card group reveal" style="transition-delay:0.1s">
+        <div class="relative aspect-[3/4] bg-warm-nude rounded-2xl overflow-hidden mb-4">
+          <div class="product-img w-full h-full bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAmiLcPoF-8hZ1MbTlP35egqLv2RGagYj2qrG9qt7M9ARAPRCVUD84JQsWd15AAogbdjExBeUexzo-r6vfKLACDBj0lc8aIPw-OB1kWREtSE3y-e9QJ0Ydup9_6JWbjG1JMf5wm-TthXTdzqMcx0DtwB7vhx8DZ8H24yyLNINUhU-rDaKGg9WKhf1r5LE2opb-KpCgzLnnD5e3-51ZOrBuzIiRh9H3EZD5Aim-86bjabSy9zWbXj3aekWCYlTH4QbP0HVQ20leuuXUG');"></div>
+          <button class="quick-add absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur py-3 rounded-xl font-bold uppercase text-xs tracking-widest">Quick Add</button>
+          <div class="absolute top-3 left-3 bg-charcoal text-white text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wide">Bestseller</div>
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs uppercase tracking-tighter text-charcoal/50 font-bold">Makeup</p>
+          <h4 class="font-display text-lg md:text-xl">Velvet Lipstick</h4>
+          <div class="flex justify-between items-center">
+            <p class="font-semibold text-primary">$34.00</p>
+            <div class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs text-rose-gold" style="font-variation-settings:'FILL' 1">star</span>
+              <span class="text-xs font-bold text-charcoal/60">5.0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Product 3 -->
+      <div class="product-card group reveal" style="transition-delay:0.2s">
+        <div class="relative aspect-[3/4] bg-warm-nude rounded-2xl overflow-hidden mb-4">
+          <div class="product-img w-full h-full bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA1vkEIWvCnLljjR_7E9KeMpG87qFwlAGwbA1_n5LVLkflLwolkfBcU-VAbA1aP7Ktf6XZsT7GbMbtL0TRhabGvqDZIzwLScRk5lD_FxPMTfDRiokF_49RXKnNpV9DqQJ_HByyKQGRQfGmG88ly8I27xX5M9AAwKl_9mxhHTb4qG_3YeoX37KHQXBwdLi2VDSqfpYw2-LB-76VPlKALPukwvqi2lDH6VOIJ_NHwC3hELqoPn-KRbaOtZ2olhO_Q4wy5XvlZMMwvHr1b');"></div>
+          <button class="quick-add absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur py-3 rounded-xl font-bold uppercase text-xs tracking-widest">Quick Add</button>
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs uppercase tracking-tighter text-charcoal/50 font-bold">Eyes</p>
+          <h4 class="font-display text-lg md:text-xl">Lash Serum</h4>
+          <div class="flex justify-between items-center">
+            <p class="font-semibold text-primary">$52.00</p>
+            <div class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs text-rose-gold" style="font-variation-settings:'FILL' 1">star</span>
+              <span class="text-xs font-bold text-charcoal/60">4.8</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Product 4 -->
+      <div class="product-card group reveal" style="transition-delay:0.3s">
+        <div class="relative aspect-[3/4] bg-warm-nude rounded-2xl overflow-hidden mb-4">
+          <div class="product-img w-full h-full bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCLnmILn6udvm2BW31lNnQVk63iPCk_ATun9-KtKW3JkreKwGgFpb-4hhP7x9EW9QjEhKB75_BRwZ1vjaO5CqHBmRc8Bv3Bljam6tJqz1vOyLNc9sifpzZrqQP9ugexx24CRjAcSUU1UL4YTfLlxCV_tAVfSE3lJaOHsXVOQnTcFIWMERRIlvgHNqYz9ikFQ-E_xct28wx8Egha-rPx1L9tXGOngSaHW1WUFma_dIlDnLtn38f93ARIXQ_557snd6xVv7BYwYkh5W1v');"></div>
+          <button class="quick-add absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur py-3 rounded-xl font-bold uppercase text-xs tracking-widest">Quick Add</button>
+          <div class="absolute top-3 left-3 bg-rose-gold text-charcoal text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wide">Sale</div>
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs uppercase tracking-tighter text-charcoal/50 font-bold">Makeup</p>
+          <h4 class="font-display text-lg md:text-xl">Highlighter Palette</h4>
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <p class="font-semibold text-primary">$38.00</p>
+              <p class="text-charcoal/40 line-through text-sm">$45.00</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs text-rose-gold" style="font-variation-settings:'FILL' 1">star</span>
+              <span class="text-xs font-bold text-charcoal/60">4.9</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     CATEGORY TABS (NEW SECTION)
+========================================================= -->
+<section class="py-20 md:py-24 px-6 md:px-20 bg-warm-nude">
+  <div class="max-w-[1440px] mx-auto">
+    <div class="text-center mb-12 reveal">
+      <h2 class="font-display text-4xl md:text-5xl mb-4">Shop by Category</h2>
+      <p class="text-charcoal/60 text-lg max-w-xl mx-auto">From your morning ritual to evening glam — we've got every step covered.</p>
+    </div>
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-3 justify-center mb-12 reveal">
+      <button onclick="switchTab('skincare')" id="tab-skincare" class="tab-btn active px-6 py-3 rounded-full text-sm font-semibold uppercase tracking-widest border border-charcoal/20 transition-all">Skincare</button>
+      <button onclick="switchTab('makeup')" id="tab-makeup" class="tab-btn px-6 py-3 rounded-full text-sm font-semibold uppercase tracking-widest border border-charcoal/20 transition-all">Makeup</button>
+      <button onclick="switchTab('tools')" id="tab-tools" class="tab-btn px-6 py-3 rounded-full text-sm font-semibold uppercase tracking-widest border border-charcoal/20 transition-all">Tools</button>
+      <button onclick="switchTab('bundles')" id="tab-bundles" class="tab-btn px-6 py-3 rounded-full text-sm font-semibold uppercase tracking-widest border border-charcoal/20 transition-all">Bundles</button>
+    </div>
+    <!-- Tab Panels -->
+    <div id="panel-skincare" class="tab-panel grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors">
+          <span class="material-symbols-outlined text-3xl text-charcoal">face_retouching_natural</span>
+        </div>
+        <p class="font-display text-lg">Serums</p>
+        <p class="text-charcoal/50 text-sm mt-1">24 products</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors">
+          <span class="material-symbols-outlined text-3xl text-charcoal">water_drop</span>
+        </div>
+        <p class="font-display text-lg">Moisturizers</p>
+        <p class="text-charcoal/50 text-sm mt-1">18 products</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors">
+          <span class="material-symbols-outlined text-3xl text-charcoal">wb_sunny</span>
+        </div>
+        <p class="font-display text-lg">SPF Care</p>
+        <p class="text-charcoal/50 text-sm mt-1">12 products</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors">
+          <span class="material-symbols-outlined text-3xl text-charcoal">clean_hands</span>
+        </div>
+        <p class="font-display text-lg">Cleansers</p>
+        <p class="text-charcoal/50 text-sm mt-1">9 products</p>
+      </div>
+    </div>
+    <div id="panel-makeup" class="tab-panel hidden grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors">
+          <span class="material-symbols-outlined text-3xl text-charcoal">palette</span>
+        </div>
+        <p class="font-display text-lg">Foundation</p>
+        <p class="text-charcoal/50 text-sm mt-1">15 shades</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors">
+          <span class="material-symbols-outlined text-3xl text-charcoal">favorite</span>
+        </div>
+        <p class="font-display text-lg">Lips</p>
+        <p class="text-charcoal/50 text-sm mt-1">22 shades</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors">
+          <span class="material-symbols-outlined text-3xl text-charcoal">visibility</span>
+        </div>
+        <p class="font-display text-lg">Eyes</p>
+        <p class="text-charcoal/50 text-sm mt-1">30 products</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors">
+          <span class="material-symbols-outlined text-3xl text-charcoal">auto_awesome</span>
+        </div>
+        <p class="font-display text-lg">Highlighters</p>
+        <p class="text-charcoal/50 text-sm mt-1">8 palettes</p>
+      </div>
+    </div>
+    <div id="panel-tools" class="tab-panel hidden grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors"><span class="material-symbols-outlined text-3xl text-charcoal">brush</span></div>
+        <p class="font-display text-lg">Brushes</p><p class="text-charcoal/50 text-sm mt-1">14 products</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors"><span class="material-symbols-outlined text-3xl text-charcoal">face</span></div>
+        <p class="font-display text-lg">Rollers</p><p class="text-charcoal/50 text-sm mt-1">6 products</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors"><span class="material-symbols-outlined text-3xl text-charcoal">spa</span></div>
+        <p class="font-display text-lg">Masks</p><p class="text-charcoal/50 text-sm mt-1">10 products</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer group">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-warm-nude flex items-center justify-center group-hover:bg-rose-gold/30 transition-colors"><span class="material-symbols-outlined text-3xl text-charcoal">blender</span></div>
+        <p class="font-display text-lg">Sponges</p><p class="text-charcoal/50 text-sm mt-1">5 products</p>
+      </div>
+    </div>
+    <div id="panel-bundles" class="tab-panel hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-2xl p-8 hover:shadow-lg transition-shadow cursor-pointer border-2 border-primary/20 group">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="material-symbols-outlined text-primary text-3xl">favorite</span>
+          <p class="font-display text-xl">Glow Starter</p>
+        </div>
+        <p class="text-charcoal/60 text-sm mb-4">3 essentials for beginners. Serum + Moisturizer + SPF.</p>
+        <div class="flex justify-between items-center">
+          <p class="text-primary font-bold text-lg">$89.00 <span class="text-charcoal/40 line-through text-sm font-normal">$120</span></p>
+          <span class="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-bold">Save 26%</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-8 hover:shadow-lg transition-shadow cursor-pointer border-2 border-rose-gold group">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="material-symbols-outlined text-rose-gold text-3xl">auto_awesome</span>
+          <p class="font-display text-xl">Radiance Kit</p>
+        </div>
+        <p class="text-charcoal/60 text-sm mb-4">The full glow-up. 6 hero products in one luxe set.</p>
+        <div class="flex justify-between items-center">
+          <p class="text-primary font-bold text-lg">$179.00 <span class="text-charcoal/40 line-through text-sm font-normal">$240</span></p>
+          <span class="text-xs bg-rose-gold/30 text-charcoal px-3 py-1 rounded-full font-bold">Popular</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-8 hover:shadow-lg transition-shadow cursor-pointer border-2 border-charcoal/10 group">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="material-symbols-outlined text-charcoal text-3xl">card_giftcard</span>
+          <p class="font-display text-xl">Gift Set</p>
+        </div>
+        <p class="text-charcoal/60 text-sm mb-4">A curated trio perfect for gifting. Beautifully packaged.</p>
+        <div class="flex justify-between items-center">
+          <p class="text-primary font-bold text-lg">$65.00</p>
+          <span class="text-xs bg-soft-pink/60 text-charcoal px-3 py-1 rounded-full font-bold">Limited</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     BRAND STORY / SPLIT LAYOUT (NEW SECTION)
+========================================================= -->
+<section class="py-20 md:py-28 px-6 md:px-20 overflow-hidden">
+  <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center gap-16">
+    <!-- Image side -->
+    <div class="flex-1 relative reveal-left">
+      <div class="aspect-[4/5] rounded-3xl overflow-hidden bg-warm-nude max-w-lg mx-auto lg:mx-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBEyd8fC5Qc72FB75BWoJNMRmVQCI9ugkEy7DETgEf7GxB5EhWX3dURpUeI2uyrjBwyiZMS6r8i7EaDqk2mG-xqynGYGu91d4TXX9pDpwOXOKPMvendXKgvoRDYk32k9mRCFIvY57vAHwTZgeVDT-w-T7ahTOMi1-UUW7K59ISTVKo_Mr_RqvXEZITJvuU13TbeJorzuwooMAaMV9L5bt0orVzCOaYmBB9mZDXBUSckNNUbnY3PRPKDn2dRJ4Y0jUVVpdYcWkugITAe'); background-size:cover; background-position:center;"></div>
+      <!-- Floating badge -->
+      <div class="float-badge absolute -bottom-6 -right-4 lg:right-[-2rem] bg-white rounded-2xl shadow-xl px-6 py-4 flex items-center gap-4 max-w-[200px]">
+        <span class="material-symbols-outlined text-primary text-3xl">eco</span>
+        <div>
+          <p class="font-bold text-charcoal text-sm">100% Clean</p>
+          <p class="text-charcoal/50 text-xs">No harmful chemicals</p>
+        </div>
+      </div>
+      <div class="float-badge absolute -top-4 -left-4 lg:left-[-1rem] bg-primary rounded-2xl shadow-xl px-6 py-4 flex items-center gap-3" style="animation-delay: 1s;">
+        <p class="font-display text-2xl text-white font-bold">50K+</p>
+        <p class="text-white/80 text-xs leading-tight">Radiant<br/>Customers</p>
+      </div>
+    </div>
+    <!-- Text side -->
+    <div class="flex-1 space-y-8 reveal-right">
+      <span class="text-xs uppercase tracking-[0.3em] text-primary font-bold">Our Philosophy</span>
+      <h2 class="font-display text-4xl md:text-5xl leading-tight">Beauty That's <br/><em>Kind to You</em> & the Planet</h2>
+      <p class="text-charcoal/70 text-lg leading-relaxed">We believe that what you put on your skin matters as much as what you put in your body. That's why every GLOW formula is crafted with clean, sustainably-sourced botanicals — never compromising on efficacy or ethics.</p>
+      <p class="text-charcoal/70 leading-relaxed">From our zero-waste packaging to our cruelty-free testing, every decision is made with love — for you and for the Earth.</p>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-primary text-2xl mt-0.5">check_circle</span>
+          <div><p class="font-bold text-charcoal">Vegan Certified</p><p class="text-charcoal/50 text-sm">No animal derivatives</p></div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-primary text-2xl mt-0.5">check_circle</span>
+          <div><p class="font-bold text-charcoal">Dermatologist Tested</p><p class="text-charcoal/50 text-sm">Safe for all skin types</p></div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-primary text-2xl mt-0.5">check_circle</span>
+          <div><p class="font-bold text-charcoal">Recyclable Packaging</p><p class="text-charcoal/50 text-sm">Planet-first design</p></div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-primary text-2xl mt-0.5">check_circle</span>
+          <div><p class="font-bold text-charcoal">Cruelty Free</p><p class="text-charcoal/50 text-sm">PETA-certified brand</p></div>
+        </div>
+      </div>
+      <button class="bg-charcoal text-white px-10 py-4 rounded-full font-semibold uppercase tracking-widest hover:bg-primary transition-all text-sm">Read Our Story</button>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SKIN QUIZ CTA (NEW SECTION)
+========================================================= -->
+<section class="py-20 md:py-24 px-6 md:px-20 bg-charcoal text-white relative overflow-hidden">
+  <!-- Decorative blobs -->
+  <div class="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl"></div>
+  <div class="absolute bottom-0 left-0 w-72 h-72 bg-rose-gold/10 rounded-full blur-3xl"></div>
+  <div class="max-w-[1440px] mx-auto relative z-10 flex flex-col lg:flex-row items-center gap-12">
+    <div class="flex-1 text-center lg:text-left reveal-left space-y-6">
+      <span class="text-xs uppercase tracking-[0.3em] text-rose-gold font-bold">Personalized for You</span>
+      <h2 class="font-display text-4xl md:text-5xl leading-tight">Find Your <em class="text-gradient-gold">Perfect</em> <br/>Routine</h2>
+      <p class="text-white/60 text-lg leading-relaxed max-w-lg">Answer 5 quick questions and we'll build a custom skincare ritual tailored to your skin type, concerns, and goals.</p>
+      <div class="flex flex-wrap gap-4 justify-center lg:justify-start">
+        <button class="bg-rose-gold text-charcoal px-10 py-4 rounded-full font-semibold uppercase tracking-widest hover:bg-white transition-all text-sm">Take the Quiz →</button>
+        <button class="border border-white/30 text-white px-10 py-4 rounded-full font-semibold uppercase tracking-widest hover:border-rose-gold hover:text-rose-gold transition-all text-sm">Browse All</button>
+      </div>
+    </div>
+    <!-- Quiz preview cards -->
+    <div class="flex-1 grid grid-cols-2 gap-4 reveal-right">
+      <div class="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 space-y-3">
+        <span class="material-symbols-outlined text-rose-gold text-2xl">water_drop</span>
+        <p class="font-bold">Dry Skin</p>
+        <p class="text-white/50 text-sm">Rich hydration formulas</p>
+      </div>
+      <div class="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 space-y-3">
+        <span class="material-symbols-outlined text-rose-gold text-2xl">wb_sunny</span>
+        <p class="font-bold">Oily Skin</p>
+        <p class="text-white/50 text-sm">Matte-balancing serums</p>
+      </div>
+      <div class="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 space-y-3">
+        <span class="material-symbols-outlined text-rose-gold text-2xl">favorite</span>
+        <p class="font-bold">Sensitive</p>
+        <p class="text-white/50 text-sm">Gentle, fragrance-free</p>
+      </div>
+      <div class="bg-rose-gold/20 backdrop-blur border border-rose-gold/30 rounded-2xl p-6 space-y-3">
+        <span class="material-symbols-outlined text-rose-gold text-2xl">auto_awesome</span>
+        <p class="font-bold">Combination</p>
+        <p class="text-white/50 text-sm">Balanced multi-zone care</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     HOW IT WORKS (NEW SECTION)
+========================================================= -->
+<section class="py-20 md:py-24 px-6 md:px-20 bg-warm-nude">
+  <div class="max-w-[1440px] mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="text-xs uppercase tracking-[0.3em] text-primary font-bold">Simple Steps</span>
+      <h2 class="font-display text-4xl md:text-5xl mt-2">How GLOW Works</h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+      <!-- Connecting line (desktop) -->
+      <div class="hidden lg:block absolute top-8 left-[12.5%] right-[12.5%] h-0.5 bg-rose-gold/40 z-0"></div>
+      <!-- Step 1 -->
+      <div class="flex flex-col items-center text-center space-y-4 reveal relative z-10">
+        <div class="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white font-display text-2xl font-bold shadow-lg">1</div>
+        <h4 class="font-display text-xl">Take the Quiz</h4>
+        <p class="text-charcoal/60 text-sm leading-relaxed">Answer a few questions about your skin and lifestyle to get started.</p>
+      </div>
+      <!-- Step 2 -->
+      <div class="flex flex-col items-center text-center space-y-4 reveal relative z-10" style="transition-delay:0.15s">
+        <div class="w-16 h-16 rounded-full bg-rose-gold flex items-center justify-center text-charcoal font-display text-2xl font-bold shadow-lg">2</div>
+        <h4 class="font-display text-xl">Get Your Routine</h4>
+        <p class="text-charcoal/60 text-sm leading-relaxed">We curate a personalised skincare and makeup routine just for you.</p>
+      </div>
+      <!-- Step 3 -->
+      <div class="flex flex-col items-center text-center space-y-4 reveal relative z-10" style="transition-delay:0.3s">
+        <div class="w-16 h-16 rounded-full bg-soft-pink flex items-center justify-center text-charcoal font-display text-2xl font-bold shadow-lg">3</div>
+        <h4 class="font-display text-xl">Order & Receive</h4>
+        <p class="text-charcoal/60 text-sm leading-relaxed">Free shipping on orders over $75. Delivered in luxe eco-friendly packaging.</p>
+      </div>
+      <!-- Step 4 -->
+      <div class="flex flex-col items-center text-center space-y-4 reveal relative z-10" style="transition-delay:0.45s">
+        <div class="w-16 h-16 rounded-full bg-charcoal flex items-center justify-center text-white font-display text-2xl font-bold shadow-lg">4</div>
+        <h4 class="font-display text-xl">Glow & Repeat</h4>
+        <p class="text-charcoal/60 text-sm leading-relaxed">Notice the difference. Re-order with one click and earn loyalty rewards.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     INGREDIENT HIGHLIGHTS (NEW SECTION)
+========================================================= -->
+<section class="py-20 md:py-24 px-6 md:px-20">
+  <div class="max-w-[1440px] mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="text-xs uppercase tracking-[0.3em] text-primary font-bold">Nature's Best</span>
+      <h2 class="font-display text-4xl md:text-5xl mt-2 mb-4">Hero Ingredients</h2>
+      <p class="text-charcoal/60 max-w-xl mx-auto">Sourced responsibly. Formulated scientifically. Inspired by nature.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="group bg-warm-nude rounded-3xl overflow-hidden hover:shadow-xl transition-shadow reveal">
+        <div class="h-48 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBEyd8fC5Qc72FB75BWoJNMRmVQCI9ugkEy7DETgEf7GxB5EhWX3dURpUeI2uyrjBwyiZMS6r8i7EaDqk2mG-xqynGYGu91d4TXX9pDpwOXOKPMvendXKgvoRDYk32k9mRCFIvY57vAHwTZgeVDT-w-T7ahTOMi1-UUW7K59ISTVKo_Mr_RqvXEZITJvuU13TbeJorzuwooMAaMV9L5bt0orVzCOaYmBB9mZDXBUSckNNUbnY3PRPKDn2dRJ4Y0jUVVpdYcWkugITAe'); overflow:hidden;"></div>
+        <div class="p-8">
+          <span class="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-bold uppercase tracking-wide">Hydration</span>
+          <h4 class="font-display text-2xl mt-4 mb-2">Hyaluronic Acid</h4>
+          <p class="text-charcoal/60 text-sm leading-relaxed">Holds up to 1000x its weight in water, delivering deep, lasting moisture to every layer of the skin.</p>
+          <div class="mt-4">
+            <div class="flex justify-between text-xs font-bold text-charcoal/50 mb-1"><span>Efficacy</span><span>97%</span></div>
+            <div class="h-1.5 bg-rose-gold/30 rounded-full"><div class="h-full bg-primary rounded-full fill-bar" style="--target:97%; width:0"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="group bg-warm-nude rounded-3xl overflow-hidden hover:shadow-xl transition-shadow reveal" style="transition-delay:0.15s">
+        <div class="h-48 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBQ4OGgx0ohsVOm7fUDpGowagA1YTTqqmJiHzxC6MZMCrCjCAeWVTAJvHr-BUqP1fU_Ih3zu6b3bk1tAcdRv2zkBPRLTSzWcrcRSvYpjQUdU8mKUqcX3Nqm68iyKVmCCw54ncuA3vjD5OO9HrGLEKZ5lzfYpMyeg6XTeA7T8q-VVRCwS_XA3Qy5PPE3wLhy1QLcPR_k5jya3HXTNgQdmboI142QhT2jGTvMuSws6TFXclsfKH76Wq9ckNepI0bCDuVyY0kt45L0jRdg');"></div>
+        <div class="p-8">
+          <span class="text-xs bg-soft-pink/60 text-charcoal px-3 py-1 rounded-full font-bold uppercase tracking-wide">Brightening</span>
+          <h4 class="font-display text-2xl mt-4 mb-2">Vitamin C Complex</h4>
+          <p class="text-charcoal/60 text-sm leading-relaxed">A stabilized form of pure Vitamin C that visibly fades dark spots and defends against free radical damage.</p>
+          <div class="mt-4">
+            <div class="flex justify-between text-xs font-bold text-charcoal/50 mb-1"><span>Efficacy</span><span>94%</span></div>
+            <div class="h-1.5 bg-rose-gold/30 rounded-full"><div class="h-full bg-rose-gold rounded-full fill-bar" style="--target:94%; width:0"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="group bg-warm-nude rounded-3xl overflow-hidden hover:shadow-xl transition-shadow reveal" style="transition-delay:0.3s">
+        <div class="h-48 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA1vkEIWvCnLljjR_7E9KeMpG87qFwlAGwbA1_n5LVLkflLwolkfBcU-VAbA1aP7Ktf6XZsT7GbMbtL0TRhabGvqDZIzwLScRk5lD_FxPMTfDRiokF_49RXKnNpV9DqQJ_HByyKQGRQfGmG88ly8I27xX5M9AAwKl_9mxhHTb4qG_3YeoX37KHQXBwdLi2VDSqfpYw2-LB-76VPlKALPukwvqi2lDH6VOIJ_NHwC3hELqoPn-KRbaOtZ2olhO_Q4wy5XvlZMMwvHr1b');"></div>
+        <div class="p-8">
+          <span class="text-xs bg-rose-gold/40 text-charcoal px-3 py-1 rounded-full font-bold uppercase tracking-wide">Anti-Age</span>
+          <h4 class="font-display text-2xl mt-4 mb-2">Bakuchiol</h4>
+          <p class="text-charcoal/60 text-sm leading-relaxed">The natural retinol alternative. Stimulates collagen without irritation for smoother, firmer-looking skin.</p>
+          <div class="mt-4">
+            <div class="flex justify-between text-xs font-bold text-charcoal/50 mb-1"><span>Efficacy</span><span>91%</span></div>
+            <div class="h-1.5 bg-rose-gold/30 rounded-full"><div class="h-full bg-charcoal rounded-full fill-bar" style="--target:91%; width:0"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     TESTIMONIALS
+========================================================= -->
+<section class="py-20 md:py-24 bg-soft-pink/30 relative overflow-hidden">
+  <div class="absolute top-0 right-0 w-96 h-96 bg-rose-gold/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+  <div class="max-w-[1440px] mx-auto px-6 md:px-20">
+    <h2 class="font-display text-4xl text-center mb-16 italic reveal">What the Community Says</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12">
+      <div class="relative reveal">
+        <div class="bg-white p-8 md:p-12 rounded-[40px] rounded-bl-none shadow-sm relative z-10">
+          <div class="flex mb-4 gap-0.5">
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+          </div>
+          <p class="text-lg md:text-xl italic font-display text-charcoal/80 leading-relaxed mb-8">"This serum is a game changer. I've never had a natural product give me such an immediate glow without irritation. My skin feels like velvet every morning."</p>
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-cover bg-center border-2 border-rose-gold" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAyGqroCkNYo1SaulChSdRgarpPdBAL3frX4zSEbf7V4LAnms4AFNQf0SgW4B3OWmhAhBxaSnLJN8uhEGLvYO9iY9rIcjJ2UK0wQyynuzJT-QUOiHxs0saCAEv_rj7l19mrC20gwzUADSuyZB7Xy5uYCTt7TCRbqz6pdkOz0A4fukR-4bS2u-wmj6S8ijmuWjjPFPIKE_SnOJ2gDiV5X9ycM3_LdDHKYkPDis8U99J396S1X25mt9va7QUyZ5fIpnP6042MxHXjpgwr');"></div>
+            <div><p class="font-bold text-charcoal">Elena Rossi</p><p class="text-sm text-charcoal/50">Beauty Influencer</p></div>
+          </div>
+        </div>
+        <div class="absolute -bottom-4 -left-4 w-12 h-12 bg-soft-pink rounded-full -z-0"></div>
+      </div>
+      <div class="relative reveal" style="transition-delay:0.15s">
+        <div class="bg-white p-8 md:p-12 rounded-[40px] rounded-br-none shadow-sm relative z-10">
+          <div class="flex mb-4 gap-0.5">
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+            <span class="material-symbols-outlined text-rose-gold text-sm" style="font-variation-settings:'FILL' 1">star</span>
+          </div>
+          <p class="text-lg md:text-xl italic font-display text-charcoal/80 leading-relaxed mb-8">"Finally, clean makeup that actually lasts. The velvet lipstick is my new signature — it stays all day and keeps my lips hydrated. Truly impressed."</p>
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-cover bg-center border-2 border-rose-gold" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCvXX_QYkVZP1Snju0tVHHm4UQ0j45xW6pRbUeQhXz1dFBL5VW89f_n8LCM1qYrfFRESFd1olqA_-WQCp35GM0cbz-KvfPNdh4f78Zux5MWeTomajxNnJ5nrHAF62Pr1wNQ-k3qyI-X_o5h5Psv-1wN3UjDgDiH0np6ot3htZLkDvzu9TcDzXozIZA6TH9oUJC5-GsOg5COXO0eguz_dBIlIL5UnViSTX6cmcSYPahHAdUkTPS_q4zNXmeGeiszJX7VKYnqP6xnl3wT');"></div>
+            <div><p class="font-bold text-charcoal">Sarah Jenkins</p><p class="text-sm text-charcoal/50">Lifestyle Creator</p></div>
+          </div>
+        </div>
+        <div class="absolute -bottom-4 -left-4 w-12 h-12 bg-soft-pink rounded-full -z-0"></div>
+      </div>
+    </div>
+    <!-- Third testimonial full width -->
+    <div class="mt-10 relative reveal">
+      <div class="bg-white p-8 md:p-12 rounded-[40px] shadow-sm">
+        <div class="flex flex-col md:flex-row gap-6 md:items-center">
+          <div class="flex-shrink-0 flex items-center gap-4">
+            <div class="w-16 h-16 rounded-full bg-rose-gold/30 flex items-center justify-center">
+              <span class="material-symbols-outlined text-primary text-3xl">format_quote</span>
+            </div>
+            <div>
+              <p class="font-bold text-charcoal">Maya Thompson</p>
+              <p class="text-sm text-charcoal/50">Verified Buyer ⭐⭐⭐⭐⭐</p>
+            </div>
+          </div>
+          <p class="text-charcoal/70 italic font-display text-lg leading-relaxed md:border-l md:border-rose-gold/40 md:pl-6">"The Radiance Kit has completely transformed my morning routine. My skin is glowing and I've had so many compliments. Worth every single penny!"</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex justify-center mt-10 gap-2">
+      <div class="w-2 h-2 rounded-full bg-primary"></div>
+      <div class="w-2 h-2 rounded-full bg-primary/20"></div>
+      <div class="w-2 h-2 rounded-full bg-primary/20"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     FAQ SECTION (NEW SECTION)
+========================================================= -->
+<section class="py-20 md:py-24 px-6 md:px-20">
+  <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row gap-16">
+    <div class="lg:w-1/3 reveal-left">
+      <span class="text-xs uppercase tracking-[0.3em] text-primary font-bold">Got Questions?</span>
+      <h2 class="font-display text-4xl mt-3 mb-6">Frequently Asked</h2>
+      <p class="text-charcoal/60 leading-relaxed">Everything you need to know before your first order. Can't find an answer? Reach our skincare experts 24/7.</p>
+      <button class="mt-8 flex items-center gap-2 text-primary font-bold uppercase tracking-widest text-sm hover:gap-4 transition-all">Contact Us <span class="material-symbols-outlined">trending_flat</span></button>
+    </div>
+    <div class="lg:w-2/3 space-y-4 reveal-right">
+      <!-- FAQ items -->
+      <div class="border border-charcoal/10 rounded-2xl overflow-hidden">
+        <button onclick="toggleAccordion(this)" class="accordion-btn w-full flex justify-between items-center px-6 py-5 text-left font-semibold text-charcoal hover:bg-warm-nude transition-colors">
+          <span>Are GLOW products suitable for sensitive skin?</span>
+          <span class="accordion-icon material-symbols-outlined text-primary">add</span>
+        </button>
+        <div class="accordion-content px-6 text-charcoal/60 leading-relaxed">
+          <div class="py-4">Yes! All our formulas are dermatologist-tested and free from common irritants like parabens, sulphates, and artificial fragrances. We specifically have a Sensitive Skin range for extra-gentle care.</div>
+        </div>
+      </div>
+      <div class="border border-charcoal/10 rounded-2xl overflow-hidden">
+        <button onclick="toggleAccordion(this)" class="accordion-btn w-full flex justify-between items-center px-6 py-5 text-left font-semibold text-charcoal hover:bg-warm-nude transition-colors">
+          <span>How long does shipping take?</span>
+          <span class="accordion-icon material-symbols-outlined text-primary">add</span>
+        </button>
+        <div class="accordion-content px-6 text-charcoal/60 leading-relaxed">
+          <div class="py-4">Standard shipping takes 3–5 business days. Express shipping (1–2 days) is also available. Orders over $75 qualify for free standard shipping worldwide.</div>
+        </div>
+      </div>
+      <div class="border border-charcoal/10 rounded-2xl overflow-hidden">
+        <button onclick="toggleAccordion(this)" class="accordion-btn w-full flex justify-between items-center px-6 py-5 text-left font-semibold text-charcoal hover:bg-warm-nude transition-colors">
+          <span>What is your return policy?</span>
+          <span class="accordion-icon material-symbols-outlined text-primary">add</span>
+        </button>
+        <div class="accordion-content px-6 text-charcoal/60 leading-relaxed">
+          <div class="py-4">We offer a 30-day satisfaction guarantee. If you're not completely happy, return any unused product for a full refund — no questions asked. Your glow is our priority.</div>
+        </div>
+      </div>
+      <div class="border border-charcoal/10 rounded-2xl overflow-hidden">
+        <button onclick="toggleAccordion(this)" class="accordion-btn w-full flex justify-between items-center px-6 py-5 text-left font-semibold text-charcoal hover:bg-warm-nude transition-colors">
+          <span>Are GLOW products vegan and cruelty-free?</span>
+          <span class="accordion-icon material-symbols-outlined text-primary">add</span>
+        </button>
+        <div class="accordion-content px-6 text-charcoal/60 leading-relaxed">
+          <div class="py-4">100%. We're PETA-certified cruelty-free and all products are completely vegan. No animal-derived ingredients, ever.</div>
+        </div>
+      </div>
+      <div class="border border-charcoal/10 rounded-2xl overflow-hidden">
+        <button onclick="toggleAccordion(this)" class="accordion-btn w-full flex justify-between items-center px-6 py-5 text-left font-semibold text-charcoal hover:bg-warm-nude transition-colors">
+          <span>Can I track my order?</span>
+          <span class="accordion-icon material-symbols-outlined text-primary">add</span>
+        </button>
+        <div class="accordion-content px-6 text-charcoal/60 leading-relaxed">
+          <div class="py-4">Yes, you'll receive a tracking link via email as soon as your order ships. You can also track live from your account dashboard on our website.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     INSTAGRAM / UGC GALLERY (NEW SECTION)
+========================================================= -->
+<section class="py-20 md:py-24 px-6 md:px-20 bg-warm-nude">
+  <div class="max-w-[1440px] mx-auto">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-12 gap-4 reveal">
+      <div>
+        <h2 class="font-display text-4xl md:text-5xl">#GlowWithUs</h2>
+        <p class="text-charcoal/60 mt-2">Real people. Real results. Tag us to be featured.</p>
+      </div>
+      <a href="#" class="flex items-center gap-2 text-primary font-bold uppercase tracking-widest text-sm hover:gap-4 transition-all">Follow @glowbeauty <span class="material-symbols-outlined">photo_camera</span></a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="aspect-square rounded-2xl overflow-hidden group cursor-pointer reveal" style="transition-delay:0s">
+        <div class="w-full h-full bg-cover bg-center group-hover:scale-110 transition-transform duration-500" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBEyd8fC5Qc72FB75BWoJNMRmVQCI9ugkEy7DETgEf7GxB5EhWX3dURpUeI2uyrjBwyiZMS6r8i7EaDqk2mG-xqynGYGu91d4TXX9pDpwOXOKPMvendXKgvoRDYk32k9mRCFIvY57vAHwTZgeVDT-w-T7ahTOMi1-UUW7K59ISTVKo_Mr_RqvXEZITJvuU13TbeJorzuwooMAaMV9L5bt0orVzCOaYmBB9mZDXBUSckNNUbnY3PRPKDn2dRJ4Y0jUVVpdYcWkugITAe');"></div>
+      </div>
+      <div class="aspect-square rounded-2xl overflow-hidden group cursor-pointer reveal" style="transition-delay:0.08s">
+        <div class="w-full h-full bg-cover bg-center group-hover:scale-110 transition-transform duration-500" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBQ4OGgx0ohsVOm7fUDpGowagA1YTTqqmJiHzxC6MZMCrCjCAeWVTAJvHr-BUqP1fU_Ih3zu6b3bk1tAcdRv2zkBPRLTSzWcrcRSvYpjQUdU8mKUqcX3Nqm68iyKVmCCw54ncuA3vjD5OO9HrGLEKZ5lzfYpMyeg6XTeA7T8q-VVRCwS_XA3Qy5PPE3wLhy1QLcPR_k5jya3HXTNgQdmboI142QhT2jGTvMuSws6TFXclsfKH76Wq9ckNepI0bCDuVyY0kt45L0jRdg');"></div>
+      </div>
+      <div class="aspect-square rounded-2xl overflow-hidden group cursor-pointer col-span-2 md:col-span-1 reveal" style="transition-delay:0.16s">
+        <div class="w-full h-full bg-cover bg-center group-hover:scale-110 transition-transform duration-500" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAmiLcPoF-8hZ1MbTlP35egqLv2RGagYj2qrG9qt7M9ARAPRCVUD84JQsWd15AAogbdjExBeUexzo-r6vfKLACDBj0lc8aIPw-OB1kWREtSE3y-e9QJ0Ydup9_6JWbjG1JMf5wm-TthXTdzqMcx0DtwB7vhx8DZ8H24yyLNINUhU-rDaKGg9WKhf1r5LE2opb-KpCgzLnnD5e3-51ZOrBuzIiRh9H3EZD5Aim-86bjabSy9zWbXj3aekWCYlTH4QbP0HVQ20leuuXUG');"></div>
+      </div>
+      <div class="aspect-square rounded-2xl overflow-hidden group cursor-pointer reveal" style="transition-delay:0.24s">
+        <div class="w-full h-full bg-cover bg-center group-hover:scale-110 transition-transform duration-500" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA1vkEIWvCnLljjR_7E9KeMpG87qFwlAGwbA1_n5LVLkflLwolkfBcU-VAbA1aP7Ktf6XZsT7GbMbtL0TRhabGvqDZIzwLScRk5lD_FxPMTfDRiokF_49RXKnNpV9DqQJ_HByyKQGRQfGmG88ly8I27xX5M9AAwKl_9mxhHTb4qG_3YeoX37KHQXBwdLi2VDSqfpYw2-LB-76VPlKALPukwvqi2lDH6VOIJ_NHwC3hELqoPn-KRbaOtZ2olhO_Q4wy5XvlZMMwvHr1b');"></div>
+      </div>
+      <div class="aspect-square rounded-2xl overflow-hidden group cursor-pointer reveal" style="transition-delay:0.32s">
+        <div class="w-full h-full bg-cover bg-center group-hover:scale-110 transition-transform duration-500" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCLnmILn6udvm2BW31lNnQVk63iPCk_ATun9-KtKW3JkreKwGgFpb-4hhP7x9EW9QjEhKB75_BRwZ1vjaO5CqHBmRc8Bv3Bljam6tJqz1vOyLNc9sifpzZrqQP9ugexx24CRjAcSUU1UL4YTfLlxCV_tAVfSE3lJaOHsXVOQnTcFIWMERRIlvgHNqYz9ikFQ-E_xct28wx8Egha-rPx1L9tXGOngSaHW1WUFma_dIlDnLtn38f93ARIXQ_557snd6xVv7BYwYkh5W1v');"></div>
+      </div>
+      <div class="aspect-square rounded-2xl overflow-hidden group cursor-pointer reveal" style="transition-delay:0.4s">
+        <div class="w-full h-full bg-cover bg-center group-hover:scale-110 transition-transform duration-500" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBEyd8fC5Qc72FB75BWoJNMRmVQCI9ugkEy7DETgEf7GxB5EhWX3dURpUeI2uyrjBwyiZMS6r8i7EaDqk2mG-xqynGYGu91d4TXX9pDpwOXOKPMvendXKgvoRDYk32k9mRCFIvY57vAHwTZgeVDT-w-T7ahTOMi1-UUW7K59ISTVKo_Mr_RqvXEZITJvuU13TbeJorzuwooMAaMV9L5bt0orVzCOaYmBB9mZDXBUSckNNUbnY3PRPKDn2dRJ4Y0jUVVpdYcWkugITAe');"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     LOYALTY / REWARDS (NEW SECTION)
+========================================================= -->
+<section class="py-20 md:py-24 px-6 md:px-20 bg-soft-pink/20">
+  <div class="max-w-[1440px] mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="text-xs uppercase tracking-[0.3em] text-primary font-bold">Exclusive Perks</span>
+      <h2 class="font-display text-4xl md:text-5xl mt-2 mb-4">Join the Glow Club</h2>
+      <p class="text-charcoal/60 max-w-lg mx-auto">Earn points on every purchase. Unlock exclusive rewards, early access, and free products.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-3xl p-8 text-center space-y-4 hover:shadow-xl transition-shadow reveal">
+        <div class="w-20 h-20 mx-auto rounded-full bg-warm-nude flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary text-4xl">star</span>
+        </div>
+        <h4 class="font-display text-2xl">Bronze Member</h4>
+        <p class="text-charcoal/50 text-sm">0 – 500 points</p>
+        <ul class="text-sm text-left space-y-2 text-charcoal/70">
+          <li class="flex gap-2 items-center"><span class="material-symbols-outlined text-primary text-sm">check</span>1 point per $1 spent</li>
+          <li class="flex gap-2 items-center"><span class="material-symbols-outlined text-primary text-sm">check</span>Birthday bonus points</li>
+          <li class="flex gap-2 items-center"><span class="material-symbols-outlined text-primary text-sm">check</span>Free shipping on $75+</li>
+        </ul>
+        <button class="w-full border border-charcoal/20 py-3 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-charcoal hover:text-white transition-all">Join Free</button>
+      </div>
+      <div class="bg-charcoal text-white rounded-3xl p-8 text-center space-y-4 shadow-2xl reveal scale-105" style="transition-delay:0.15s">
+        <div class="w-20 h-20 mx-auto rounded-full bg-rose-gold/20 flex items-center justify-center">
+          <span class="material-symbols-outlined text-rose-gold text-4xl">diamond</span>
+        </div>
+        <h4 class="font-display text-2xl text-white">Gold Member</h4>
+        <p class="text-white/50 text-sm">501 – 2000 points</p>
+        <ul class="text-sm text-left space-y-2 text-white/70">
+          <li class="flex gap-2 items-center"><span class="material-symbols-outlined text-rose-gold text-sm">check</span>2x points on all orders</li>
+          <li class="flex gap-2 items-center"><span class="material-symbols-outlined text-rose-gold text-sm">check</span>Early access to new launches</li>
+          <li class="flex gap-2 items-center"><span class="material-symbols-outlined text-rose-gold text-sm">check</span>Free samples with every order</li>
+        </ul>
+        <div class="inline-block bg-rose-gold/20 text-rose-gold text-xs px-3 py-1 rounded-full font-bold mb-2">Most Popular</div>
+        <button class="w-full bg-rose-gold text-charcoal py-3 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-white transition-all">Upgrade</button>
+      </div>
+      <div class="bg-white rounded-3xl p-8 text-center space-y-4 hover:shadow-xl transition-shadow reveal" style="transition-delay:0.3s">
+        <div class="w-20 h-20 mx-auto rounded-full bg-warm-nude flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary text-4xl">emoji_events</span>
+        </div>
+        <h4 class="font-display text-2xl">Platinum Member</h4>
+        <p class="text-charcoal/50 text-sm">2001+ points</p>
+        <ul class="text-sm text-left space-y-2 text-charcoal/70">
+          <li class="flex gap-2 items-center"><span class="material-symbols-outlined text-primary text-sm">check</span>3x points + VIP rewards</li>
+          <li class="flex gap-2 items-center"><span class="material-symbols-outlined text-primary text-sm">check</span>Private events & masterclasses</li>
+          <li class="flex gap-2 items-center"><span class="material-symbols-outlined text-primary text-sm">check</span>Dedicated beauty consultant</li>
+        </ul>
+        <button class="w-full border border-charcoal/20 py-3 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-charcoal hover:text-white transition-all">Explore</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     NEWSLETTER BANNER (NEW SECTION)
+========================================================= -->
+<section class="py-16 md:py-20 px-6 md:px-20 bg-primary text-white relative overflow-hidden">
+  <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 50%, white 1px, transparent 1px); background-size: 60px 60px;"></div>
+  <div class="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+    <div class="text-center md:text-left reveal-left">
+      <h2 class="font-display text-3xl md:text-4xl mb-2">Get 20% Off Your First Order</h2>
+      <p class="text-white/80">Subscribe for skincare tips, early access, and exclusive offers.</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto reveal-right">
+      <input type="email" placeholder="Enter your email" class="bg-white/20 border border-white/30 rounded-full px-6 py-4 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 w-full sm:w-72"/>
+      <button class="bg-white text-primary font-bold uppercase tracking-widest px-8 py-4 rounded-full hover:bg-rose-gold hover:text-charcoal transition-all whitespace-nowrap">Subscribe Now</button>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+<footer class="bg-charcoal text-warm-nude pt-20 md:pt-24 pb-12 px-6 md:px-20">
+  <div class="max-w-[1440px] mx-auto">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-10 mb-16">
+      <div class="col-span-2 lg:col-span-1 space-y-6">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-rose-gold text-3xl">flare</span>
+          <h2 class="font-display text-3xl font-bold tracking-widest text-white">GLOW</h2>
+        </div>
+        <p class="text-warm-nude/60 leading-relaxed text-sm">Redefining beauty through clean science and mindful formulations. Inspired by the natural radiance in everyone.</p>
+        <div class="flex gap-3">
+          <a class="w-10 h-10 rounded-full border border-warm-nude/20 flex items-center justify-center hover:bg-rose-gold hover:text-charcoal transition-all" href="#"><span class="material-symbols-outlined text-sm">public</span></a>
+          <a class="w-10 h-10 rounded-full border border-warm-nude/20 flex items-center justify-center hover:bg-rose-gold hover:text-charcoal transition-all" href="#"><span class="material-symbols-outlined text-sm">photo_camera</span></a>
+          <a class="w-10 h-10 rounded-full border border-warm-nude/20 flex items-center justify-center hover:bg-rose-gold hover:text-charcoal transition-all" href="#"><span class="material-symbols-outlined text-sm">play_circle</span></a>
+        </div>
+        <!-- Certifications -->
+        <div class="flex flex-wrap gap-3 pt-2">
+          <span class="border border-warm-nude/20 text-warm-nude/60 text-xs px-3 py-1.5 rounded-full">🌿 Vegan</span>
+          <span class="border border-warm-nude/20 text-warm-nude/60 text-xs px-3 py-1.5 rounded-full">🐰 Cruelty Free</span>
+          <span class="border border-warm-nude/20 text-warm-nude/60 text-xs px-3 py-1.5 rounded-full">♻️ Eco Packaging</span>
+        </div>
+      </div>
+      <div class="space-y-5">
+        <h4 class="font-display text-xl text-white">Shop</h4>
+        <ul class="space-y-3 text-warm-nude/60 text-sm tracking-widest uppercase">
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Best Sellers</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Face Care</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Eye Makeup</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Lip Care</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Gift Sets</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">New Arrivals</a></li>
+        </ul>
+      </div>
+      <div class="space-y-5">
+        <h4 class="font-display text-xl text-white">Help</h4>
+        <ul class="space-y-3 text-warm-nude/60 text-sm tracking-widest uppercase">
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Order Status</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Shipping Policy</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Returns & Exchanges</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Contact Us</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">FAQ</a></li>
+          <li><a class="hover:text-rose-gold transition-colors" href="#">Glow Club</a></li>
+        </ul>
+      </div>
+      <div class="space-y-5">
+        <h4 class="font-display text-xl text-white">Stay Radiant</h4>
+        <p class="text-warm-nude/60 text-sm">Subscribe for skincare tips and early access to new collections.</p>
+        <div class="flex flex-col gap-3">
+          <input class="bg-white/10 border-none rounded-xl px-5 py-3.5 text-white focus:ring-1 focus:ring-rose-gold placeholder:text-warm-nude/30 text-sm" placeholder="Email address" type="email"/>
+          <button class="bg-rose-gold text-charcoal font-bold uppercase tracking-widest py-3.5 rounded-xl hover:bg-white transition-all text-sm">Subscribe</button>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-white/10 pt-10 flex flex-col md:flex-row justify-between items-center gap-6 text-warm-nude/40 text-xs tracking-widest uppercase">
+      <p>© 2024 GLOW Beauty. All rights reserved.</p>
+      <div class="flex flex-wrap gap-6 justify-center">
+        <a class="hover:text-rose-gold transition-colors" href="#">Privacy Policy</a>
+        <a class="hover:text-rose-gold transition-colors" href="#">Terms of Service</a>
+        <a class="hover:text-rose-gold transition-colors" href="#">Cookies</a>
+        <a class="hover:text-rose-gold transition-colors" href="#">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="fixed bottom-8 right-6 w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center shadow-lg hover:bg-charcoal transition-all z-50 opacity-0 pointer-events-none" style="transition: opacity 0.3s ease">
+  <span class="material-symbols-outlined">keyboard_arrow_up</span>
+</button>
+
+<script>
+  // Sticky nav shadow
+  const nav = document.getElementById('main-nav');
+  const backTop = document.getElementById('back-top');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('nav-scrolled', window.scrollY > 10);
+    if (window.scrollY > 400) { backTop.style.opacity = '1'; backTop.style.pointerEvents = 'auto'; }
+    else { backTop.style.opacity = '0'; backTop.style.pointerEvents = 'none'; }
+  });
+
+  // Mobile menu
+  document.getElementById('menu-toggle').addEventListener('click', () => {
+    const m = document.getElementById('mobile-menu');
+    m.classList.toggle('open');
+  });
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Progress bars (ingredient section)
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.style.width = e.target.style.getPropertyValue('--target'); barObserver.unobserve(e.target); }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.fill-bar').forEach(b => barObserver.observe(b));
+
+  // Category tabs
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('panel-' + name).classList.remove('hidden');
+  }
+
+  // Accordion
+  function toggleAccordion(btn) {
+    const content = btn.nextElementSibling;
+    const isOpen = content.classList.contains('open');
+    // Close all
+    document.querySelectorAll('.accordion-content').forEach(c => c.classList.remove('open'));
+    document.querySelectorAll('.accordion-btn').forEach(b => b.classList.remove('open'));
+    if (!isOpen) { content.classList.add('open'); btn.classList.add('open'); }
+  }
+</script>
+</body>
+</html>
